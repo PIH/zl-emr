@@ -1077,7 +1077,10 @@
       },
       "entry": {
         "kind": "visit-action",
-        "sessionTag": "Consult Note Location"
+        "sessionTag": "Consult Note Location",
+        "sessionTagNot": [
+          "Oncology Consult Location"
+        ]
       }
     },
     "hiv/prep-intake": {
@@ -1090,7 +1093,10 @@
       },
       "entry": {
         "kind": "visit-action",
-        "sessionTag": "Consult Note Location"
+        "sessionTag": "Consult Note Location",
+        "sessionTagNot": [
+          "Oncology Consult Location"
+        ]
       }
     },
     "hiv/section-eid-plan": {
@@ -1209,7 +1215,10 @@
       },
       "entry": {
         "kind": "visit-action",
-        "sessionTag": "Consult Note Location"
+        "sessionTag": "Consult Note Location",
+        "sessionTagNot": [
+          "Oncology Consult Location"
+        ]
       }
     },
     "hiv/iSantePlus/Adherence": {

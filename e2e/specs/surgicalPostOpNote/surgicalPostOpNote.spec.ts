@@ -60,9 +60,16 @@ const choose = async (radio: Locator) => {
   await radio.click();
   await expect(radio).toBeChecked();
 };
+// Types the term and picks the suggestion whose whole label is `pick` ("Appendicitis" is also a part of "Acute Appendicitis").
+// jQuery UI saves the item its menu has FOCUSED, and the menu focuses an item on mouseenter. The pointer stays where the previous pick was clicked, and the next
+// list can open with its first suggestion under it: that item is then focused already, the click on another suggestion does not move the focus, and the first one is
+// saved (on zl-demo "Hernia repair" instead of "Repair of inguinal hernia", every time). So park the pointer outside the list first: the click's own move then enters the item.
 const autocomplete = async (page: Page, input: Locator, term: string, pick: string) => {
   await input.pressSequentially(term, { delay: 60 });
-  await page.locator('ul.ui-autocomplete:visible li', { hasText: new RegExp(`^\\s*${pick}\\s*$`, 'i') }).first().click(); // the whole label: "Appendicitis" is also a part of "Acute Appendicitis"
+  const suggestion = page.locator('ul.ui-autocomplete:visible li', { hasText: new RegExp(`^\\s*${pick}\\s*$`, 'i') }).first();
+  await suggestion.waitFor();
+  await page.mouse.move(0, 0);
+  await suggestion.click();
 };
 
 const open = async (page: Page, createEntryContext: CustomTestFixtures['createEntryContext']) => {

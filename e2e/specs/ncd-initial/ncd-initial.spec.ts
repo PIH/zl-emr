@@ -30,6 +30,13 @@ import { editEncounterUrl, enterShellForm } from '../../pages';
 //   VIEW include=false); the VIEW tests assert the section list and one section's VIEW (the presenting history of section-history) saved into this encounter.
 // Findings: see pihemr _findings.e2e.md#section-plan (V1: the formUuid of this form is also section-plan.xml's) and #ncd-initial.xml (V1: its consequence for the EDIT save).
 //   Both tested below with test.fixme (the form name; the blank provider on EDIT).
+// Flakiness caused by section-plan V1 (tracked in HAI-1288): there is ONE Form row for ncd-initial.xml and section-plan.xml, and every page load of either file through a UI resource
+//   (htmlformentryui HtmlFormUtil.getHtmlFormFromUiResource -> HtmlFormEntryService.saveHtmlFormFromXml) copies that file's formName, formVersion and encounter type onto the Form. So the
+//   Form is named "NCD Initial" or "Plan" depending on which of the two was loaded last, and it flips while specs run in parallel (this spec and any spec that opens the plan section:
+//   section-plan, the NCD followup and other forms that include it) or while anyone uses the server. Verified on zl-demo: one saving test here changed the Form from "Plan" to "NCD Initial".
+//   Tests that go through the encounter's form (the EDIT tests, the visit-page edit link, re-saving the shell) may therefore fail intermittently, more so under --workers=4 against a shared
+//   server. Not every intermittent failure here is this: a slow EDIT page under 4 workers also fails and passes alone (seen on zl-demo), and no failure has yet been tied to the flip. It
+//   goes away only when one of the two files gets its own formUuid.
 // Not covered here: the "location empty -> form shown" path (needs a session location without the tag; the session is shared by every spec), the Next button's later
 //   hops (see _shared V8), availability, the sections' fields (their own specs), the 0.5 version.
 

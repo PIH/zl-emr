@@ -1,6 +1,7 @@
 .idea/
 *.iml
 target/
+storageState.json
 
 # OS X auto-generated files #
 .DS_Store

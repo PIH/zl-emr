@@ -142,6 +142,7 @@ const VIEW_LABELS: Record<string, string> = {
   'Plasmodium form seen on smear: Trophozoite of Plasmodium': 'Trophozoite',
   'Blood group cell type: Blood group A': 'A', // answerCodes A,B,AB,O of the blood-type group
   'Sickle cell RT SCAN: HbAA (Normal)': 'AA',
+  'MTB/RIF resistance: MTB detected with RIF resistance': 'Yes', // the GeneXpert group's "Detected resistance to RIF" radio: answerCodes pihcore.yes,pihcore.no,pihcore.indeterminate
 };
 
 // Answers every control of the focused section of the navigator (only the visible, enabled ones, so the `when` and viral-load rules are respected) and returns how many
@@ -372,10 +373,10 @@ test.describe('labResults', () => {
     const [encounter] = await labEncounters(api, context.patient.uuid);
     const obs = await getEncounterObs(api, encounter.uuid, 500);
     const answered = answeredBase + names.length;
-    // the REST obs list holds the members of an obs group as obs of their own, and the group obs itself: do not count the latter (the HIV rapid test, the viral loads)
+    // the REST obs list holds the members of an obs group as obs of their own, and the group obs itself: do not count the latter (the HIV rapid test, the viral loads, the GeneXpert MTB/RIF result)
     const groups = await (await api.get(`obs?encounter=${encounter.uuid}&v=custom:(groupMembers:(uuid))&limit=500`)).json();
     const groupObs = (groups.results as Array<{ groupMembers: unknown[] | null }>).filter((o) => o.groupMembers && o.groupMembers.length > 0).length;
-    expect(groupObs, 'obs groups saved (the form has four obsgroup tags)').toBe(4);
+    expect(groupObs, 'obs groups saved (the form has five obsgroup tags)').toBe(5);
     // one obs per answer, except that a comment box (showCommentField, e.g. the HIV PCR) is saved in the comment of its obs and is not an obs of its own
     const withComments = await (await api.get(`obs?encounter=${encounter.uuid}&v=custom:(comment)&limit=500`)).json();
     const comments = (withComments.results as Array<{ comment: string | null }>).filter((o) => o.comment).length;
