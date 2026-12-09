@@ -39,6 +39,18 @@ After each test the fixtures **void** everything the test created (`cleanupPatie
 
 The voided `Auto… Tester` patients stay in the database. They are test data and can be left, or removed with a name-filtered database cleanup.
 
+## Scenario specs (migrated from the Selenium smoke tests)
+
+The specs under `userAdmin/`, `patientSearch/`, `header/`, `checkin/checkinApp`, `consultNote/`, `admission/`, `edNote/`, `retroVisit/`, `activeVisits/`, `mergePatients/`,
+`nonCodedDiagnoses/`, `radiology/`, `vitalsApp/` and `visitNote/` replace `PIH/mirebalais-smoke-tests`. Unlike the form specs they go through the apps like a user:
+a throwaway user of a role (physician, archivist, system administrator) logs in at the location the Selenium suite used, and the spec starts from the home page or the
+patient dashboard. `PARITY.md` maps every Selenium test to its spec.
+
+- Fixtures (`core/test.ts`): `loginAs(role, locationUuid)` (a REST-created user with its own browser session, retired afterwards) and `newScenarioPatient()` (a synthetic
+  patient with a family name unique to the run). The shared UI steps are in `pages/` (`checkin.ts`, `vitals.ts`, `visit.ts`: check-in, vitals, visits and notes).
+- The server is shared and its lists (active visits, inpatients, the non-coded diagnoses report) are global: assert on the row of your own patient, never on counts.
+- `@smoke` specs run on every build in CI; the rest run nightly (`.github/workflows/e2e-tests.yml`).
+
 ## Forms tested
 
 One spec per form, in `specs/<xml file name without .xml>/` here, or in pihemr (`e2e/src/specs/<xml file name without .xml>.spec.ts`) for the forms listed under *Specs that live in pihemr*. *Form name*, *Form version*, *Form uuid* and *Encounter uuid* are the `formName`, `formVersion`, `formUuid` and `formEncounterType` of the form's `<htmlform>` element; *Encounter* is the name of that encounter type. Keep a row here when you add, rename or remove a spec, and update it when the form's version or uuid changes. `specs/registration` tests the "Register a patient" wizard, not a form, so it has no row.

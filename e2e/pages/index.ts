@@ -2,3 +2,6 @@
 // only what is ZL's own is here.
 export * from '@pih/pihemr-e2e/src/pages';
 export * from './registration-page';
+export * from './checkin';
+export * from './vitals';
+export * from './visit';

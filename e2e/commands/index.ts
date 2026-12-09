@@ -4,10 +4,14 @@ export {
   addObs,
   birthdateYearsAgo,
   cleanupPatient,
+  cleanupUser,
   createPatient,
+  createUserWithRole,
   createVisit,
   getEncounterHeader,
   getEncounterObs,
   getPatientEncounters,
+  newLoggedInContext,
 } from '@pih/pihemr-e2e';
+export type { TestUser } from '@pih/pihemr-e2e';
 export type { EncounterHeader, EncounterObs, ObsValue, PatientEncounter } from '@pih/pihemr-e2e';

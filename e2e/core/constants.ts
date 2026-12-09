@@ -69,3 +69,11 @@ export const DISPENSING_ENCOUNTER_TYPE_UUID = '8ff50dea-18a1-4609-b4c9-3f8f2d611
 
 // chemotherapyTreatment.xml (pihemr): "Chemotheraphy treatment session" (the spelling of the encounter type's own name); covid19Intake.xml / covid19Followup.xml / covid19Discharge.xml:
 // "COVID-19 Admission", "COVID-19 Progress", "COVID-19 Discharge".
+
+// "CDI Klinik Ekstèn Jeneral": the login location of the Selenium suite (its ZlCentralLoginPage picks "Klinik Ekstèn Jeneral"). It offers the Registration, Check-In and
+// Capture Vitals apps; "Klinik Ekstèn" (the harness's session location) has no Registration app.
+export const CDI_KLINIK_EKSTEN_JENERAL_LOCATION_UUID = '083e75b0-5959-11e4-8ed6-0800200c9a66';
+
+// Login locations of the Selenium suite's role logins ("Sal Gason": consult, admission and transfer notes; "Ijans": the emergency department note).
+export const SAL_GASON_LOCATION_UUID = 'e5db0599-89e8-44fa-bfa2-07e47d63546f';
+export const IJANS_LOCATION_UUID = 'f3a5586e-f06c-4dfb-96b0-6f3451a35e90';
