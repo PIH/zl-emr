@@ -7,6 +7,10 @@ on:
 jobs:
   zl-ci:
     if: github.repository_owner == 'PIH'
+    strategy:
+      fail-fast: false
+      matrix:
+        db_image_tag: ['5.6', '8.4']
     uses: PIH/openmrs-contrib-distro-tools/.github/workflows/execute-pihemr-smoke-tests.yml@main
     with:
       image_name: partnersinhealth/zl-emr
@@ -14,5 +18,7 @@ jobs:
       pih_config: haiti,haiti-central,haiti-local-idgen
       seed_image_name: partnersinhealth/zl-emr-seed-haiti
       suite: zlCentral
-      notify_ci_dashboard: true
+      db_image_tag: ${{ matrix.db_image_tag }}
+      # the dashboard tracks the production-like configuration
+      notify_ci_dashboard: ${{ matrix.db_image_tag == '5.6' }}
     secrets: inherit
