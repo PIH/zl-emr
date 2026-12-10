@@ -26,7 +26,7 @@ Component versions are defined in `distro/pom.xml` and resolved into `distro/ope
 
 | Site | PIH Config |
 |---|---|
-| `ci` | `haiti,haiti-hsn,haiti-local-idgen` |
+| `ci` | `haiti,haiti-sspe,haiti-local-idgen` |
 | `hiv-ci` | `haiti,haiti-hiv,haiti-hiv-ci` |
 | `zl-ci` | `haiti,haiti-central,haiti-zl-ci` |
 
