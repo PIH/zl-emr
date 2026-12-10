@@ -20,7 +20,7 @@ const config: PlaywrightTestConfig<{}, PihemrWorkerOptions & PihappsWorkerOption
   ...(TARGET === 'hiv-ci' ? { grep: /@hiv-ci/ } : { grepInvert: /@hiv-ci/ }),
   fullyParallel: true,
   // One worker by default: the specs create and void their own patients on a shared server (`--workers=N` overrides it).
-  workers: 1,
+  workers: Number(process.env.E2E_WORKERS ?? 1),
   forbidOnly: !!process.env.CI,
   retries: 0,
   reporter: process.env.CI ? [['junit', { outputFile: 'results.xml' }], ['html']] : [['html', { open: 'never' }]],
