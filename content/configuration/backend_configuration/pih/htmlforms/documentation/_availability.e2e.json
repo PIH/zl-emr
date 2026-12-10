@@ -4,8 +4,7 @@
   "defaultProfile": "central",
   "profiles": {
     "central": "Haiti, site CENTRAL (Mirebalais): stack haiti,haiti-central,haiti-local-idgen (zl-ci). The profile of the server the specs run on; offers everything except the HIV-program forms, dispensing and comment",
-    "hiv": "Haiti, specialty HIV: stack haiti,haiti-hiv,haiti-hiv-ci (hiv-ci). Offers the HIV, PMTCT, EID and PrEP forms, dispensing and comment, plus a small shared set. Run its server with E2E_TARGET=hiv-ci and E2E_PROFILE=hiv",
-    "hsn": "Haiti, site HSN_SAINT_MARC: stack haiti,haiti-hsn,haiti-local-idgen (ci). The only profile that opens checkin.xml to enter. No specs run on it; its flags are read from the config"
+    "hiv": "Haiti, specialty HIV: stack haiti,haiti-hiv,haiti-hiv-ci (hiv-ci). Offers the HIV, PMTCT, EID and PrEP forms, dispensing and comment, plus a small shared set. Run its server with E2E_TARGET=hiv-ci and E2E_PROFILE=hiv"
   },
   "forms": {
     "admissionNote": {
@@ -13,8 +12,7 @@
       "path": "admissionNote.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -26,8 +24,7 @@
       "path": "ancFollowup.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "other country",
       "detail": "`enableMCHForms` (:2266), final `else` (:2323), reached when the country is neither Liberia (:2268) nor Haiti (:2310), i.e. the SL/default branch (visit action :2343). Haiti's `mch` offers only delivery and, with `obgyn`, obGyn. The type still has a visit-page view (sections `section-anc-followup`, dx) for encounters from elsewhere"
@@ -37,8 +34,7 @@
       "path": "ancIntake.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "other country",
       "detail": "same final `else` (:2323, visit action :2329); it also requires an enrolment in the pregnancy program (:2334, the only `...DuringProgramEnrollment` use in the factory)"
@@ -48,8 +44,7 @@
       "path": "cancelAdmission.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "other",
@@ -61,8 +56,7 @@
       "path": "checkin.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "other",
@@ -74,8 +68,7 @@
       "path": "chemotherapyTreatment.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -87,8 +80,7 @@
       "path": "comment.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "visit-action"
@@ -99,8 +91,7 @@
       "path": "covid19Discharge.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "other",
@@ -112,8 +103,7 @@
       "path": "covid19Followup.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "other",
@@ -125,8 +115,7 @@
       "path": "covid19Intake.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -138,8 +127,7 @@
       "path": "delivery.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -155,8 +143,7 @@
       "path": "dischargeNote.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "unreferenced",
       "detail": "searched: factory, encounterTypeConfig.js, other forms, subforms, pih-config JSON, pihcore api and omod. Its encounter type (Exit from care, `b6631959`) only gets a template registration in `enableADT` (:973), no form link. Other modules (the ADT module may launch it) were not searched: unverified"
@@ -166,8 +153,7 @@
       "path": "dispensing.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "visit-action",
@@ -179,8 +165,7 @@
       "path": "drugOrder.xml",
       "offered": {
         "central": true,
-        "hiv": true,
-        "hsn": true
+        "hiv": true
       },
       "entry": {
         "kind": "visit-action",
@@ -192,8 +177,7 @@
       "path": "drugRehab.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "component off",
       "detail": "`drugRehab` (`enableDrugRehab` :3625, called :507, comment 'not currently used'); no Haiti pih-config lists `drugRehab`"
@@ -203,8 +187,7 @@
       "path": "echocardiogram.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -216,8 +199,7 @@
       "path": "edNote.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -229,8 +211,7 @@
       "path": "infantDocumentation.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "unreferenced",
       "detail": "same searches as dischargeNote. `encounterTypeConfig.js` configures its type (`00DA14B9`, VIEW + Standard edit) but nothing launches the form"
@@ -240,8 +221,7 @@
       "path": "labResults.xml",
       "offered": {
         "central": true,
-        "hiv": true,
-        "hsn": true
+        "hiv": true
       },
       "entry": {
         "kind": "other",
@@ -253,8 +233,7 @@
       "path": "liveCheckin.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "unreferenced",
       "detail": "`mirebalais.liveCheckin` is the circular check-in *app id* (`Apps.CHECK_IN`), not this file; only a comment (WristbandFragmentController :27) and commented-out test lines name it. **Has a spec** (flag it `@unreachable`)"
@@ -264,8 +243,7 @@
       "path": "mentalHealth.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -277,8 +255,7 @@
       "path": "ncd-followup.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -290,8 +267,7 @@
       "path": "ncd-initial.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -303,8 +279,7 @@
       "path": "obGyn.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -319,8 +294,7 @@
       "path": "obGyn_1.0.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "unreferenced",
       "detail": "version-1.0 copy of obGyn (its own formUuid, `97ba85df-...`, not obGyn's); its name does not match the guard's `_v<digit>` pattern, so it is counted. No reference to the file name"
@@ -330,8 +304,7 @@
       "path": "oncologyConsult.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "retired",
       "detail": "its `visitAction` in `enableOncology` is commented out ('Removed Feb 2023 per Lormil. This form is no longer used', :1989-2000); only `registerTemplateForEncounterType` and a visit-page VIEW remain"
@@ -341,8 +314,7 @@
       "path": "oncologyIntakeConsult.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -354,8 +326,7 @@
       "path": "oncologyTreatment.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -367,8 +338,7 @@
       "path": "outpatientConsult.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -380,8 +350,7 @@
       "path": "ovcFollowup.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "component off",
       "detail": "`ovc` (`enableOvc` :3576, called inside `enablePrograms` :4257); no Haiti pih-config lists `ovc`"
@@ -391,8 +360,7 @@
       "path": "ovcIntake.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "component off",
       "detail": "same as ovcFollowup (visit action :3583)"
@@ -402,8 +370,7 @@
       "path": "patientRegistration-contact.xml",
       "offered": {
         "central": true,
-        "hiv": true,
-        "hsn": true
+        "hiv": true
       },
       "entry": {
         "kind": "other",
@@ -415,8 +382,7 @@
       "path": "patientRegistration-healthCenter.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "entry": {
         "kind": "other",
@@ -428,8 +394,7 @@
       "path": "patientRegistration-insurance.xml",
       "offered": {
         "central": true,
-        "hiv": true,
-        "hsn": true
+        "hiv": true
       },
       "entry": {
         "kind": "other",
@@ -441,8 +406,7 @@
       "path": "patientRegistration-rs.xml",
       "offered": {
         "central": true,
-        "hiv": true,
-        "hsn": true
+        "hiv": true
       },
       "entry": {
         "kind": "other",
@@ -454,8 +418,7 @@
       "path": "patientRegistration-social.xml",
       "offered": {
         "central": true,
-        "hiv": true,
-        "hsn": true
+        "hiv": true
       },
       "entry": {
         "kind": "other",
@@ -467,8 +430,7 @@
       "path": "patientRegistration.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "unreferenced",
       "detail": "no reference to the bare file name; the summary widgets name the `-rs`, `-contact`, `-insurance`, `-social` and `-healthCenter` files. Same encounter type `873f968a`"
@@ -478,8 +440,7 @@
       "path": "primary-care-adult-followup.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -491,8 +452,7 @@
       "path": "primary-care-adult-initial.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -504,8 +464,7 @@
       "path": "primary-care-peds-followup.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -520,8 +479,7 @@
       "path": "primary-care-peds-initial.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -536,8 +494,7 @@
       "path": "section-c-section.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -548,8 +505,7 @@
       "path": "section-chief-complaint.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -560,8 +516,7 @@
       "path": "section-comments.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -572,8 +527,7 @@
       "path": "section-delivery.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -584,8 +538,7 @@
       "path": "section-dx-obgyn.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -596,8 +549,7 @@
       "path": "section-dx.xml",
       "offered": {
         "central": true,
-        "hiv": true,
-        "hsn": true
+        "hiv": true
       },
       "entry": {
         "kind": "section"
@@ -608,8 +560,7 @@
       "path": "section-education-subjects.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -620,8 +571,7 @@
       "path": "section-exam.xml",
       "offered": {
         "central": true,
-        "hiv": true,
-        "hsn": true
+        "hiv": true
       },
       "entry": {
         "kind": "section"
@@ -632,8 +582,7 @@
       "path": "section-family-planning-simple.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -644,8 +593,7 @@
       "path": "section-family-planning.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "unreferenced",
       "detail": "only the unused `familyPlanningHistory` variable (`encounterTypeConfig.js` :413); no encounter type lists it in `sections`"
@@ -655,8 +603,7 @@
       "path": "section-history.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -667,8 +614,7 @@
       "path": "section-lab-order.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "unreferenced",
       "detail": "only the unused `labRadOrder` variable (`encounterTypeConfig.js` :390) and versioned older copies of the plan sections; no encounter type lists it in `sections`"
@@ -678,8 +624,7 @@
       "path": "section-maternal-danger-signs.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -690,8 +635,7 @@
       "path": "section-maternal-vital-signs.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -702,8 +646,7 @@
       "path": "section-mch-referral.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -714,8 +657,7 @@
       "path": "section-ncd.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -726,8 +668,7 @@
       "path": "section-obgyn-initial.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -738,8 +679,7 @@
       "path": "section-obgyn-plan.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -750,8 +690,7 @@
       "path": "section-oncology-history.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -762,8 +701,7 @@
       "path": "section-oncology-plan.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -774,8 +712,7 @@
       "path": "section-peds-feeding.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "unreferenced",
       "detail": "no reference anywhere (the visit page uses the combined peds section)"
@@ -785,8 +722,7 @@
       "path": "section-peds-supplements.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "unreferenced",
       "detail": "no reference anywhere"
@@ -796,8 +732,7 @@
       "path": "section-peds.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -808,8 +743,7 @@
       "path": "section-plan.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -820,8 +754,7 @@
       "path": "section-postpartum-counsel.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -832,8 +765,7 @@
       "path": "section-prescriptions-print.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -844,8 +776,7 @@
       "path": "section-return-visit-date.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -856,8 +787,7 @@
       "path": "section-review-of-systems.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "section or subform",
       "detail": "`pihcore-review-of-systems` section (`encounterTypeConfig.js` :1143, :1161) of the Liberia Family Medicine Intake and Followup encounter types (`1d1faf4f`, `84d5e978`) and (:1191, :1208) of the Lesotho MDR-TB intake and followup (`f48a79ff`, `131e3b40`); no form of the merged directory creates those types and none of them appears anywhere in `content/` of this repo (searched). In the merged directory since the build of 2026-11-20 (`pihemr-content` 3.7.0-SNAPSHOT; pihemr `b7c51652`, LSO-243/279), together with `subforms/review-of-systems.xml`. The shared spec of this name (`@pih/pihemr-e2e`) is skipped here by `_availability.e2e.json`"
@@ -867,8 +797,7 @@
       "path": "section-sickle-cell.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "section"
@@ -879,8 +808,7 @@
       "path": "socio-econ.xml",
       "offered": {
         "central": true,
-        "hiv": true,
-        "hsn": true
+        "hiv": true
       },
       "entry": {
         "kind": "visit-action",
@@ -892,8 +820,7 @@
       "path": "surgicalPostOpNote.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": true
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -905,8 +832,7 @@
       "path": "transferNote.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "unreferenced",
       "detail": "same searches and caveat as dischargeNote (encounter type Transfer `436cfe33`, template only, `enableADT` :970)"
@@ -916,8 +842,7 @@
       "path": "vaccination-only.xml",
       "offered": {
         "central": true,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "entry": {
         "kind": "visit-action",
@@ -929,8 +854,7 @@
       "path": "vitals.xml",
       "offered": {
         "central": true,
-        "hiv": true,
-        "hsn": true
+        "hiv": true
       },
       "entry": {
         "kind": "visit-action",
@@ -942,8 +866,7 @@
       "path": "vitalsInpatient.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "unreferenced",
       "detail": "`VITALS_INPATIENT_VISIT_ACTION` is an unused constant and the Haiti branch of `enableVitals` has no inpatient clone; only a message key names it. Same encounter type as vitals. **Has a spec**"
@@ -953,8 +876,7 @@
       "path": "vitalsPregnant.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "unreferenced",
       "detail": "no visit action in the Haiti branch of `enableVitals` (:726); same encounter type as vitals. **Has a spec**"
@@ -964,8 +886,7 @@
       "path": "hiv/eid-followup.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "visit-action",
@@ -977,8 +898,7 @@
       "path": "hiv/hiv-dispensing.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "other",
@@ -990,8 +910,7 @@
       "path": "hiv/hiv-drug-order-documentation.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "other",
@@ -1003,8 +922,7 @@
       "path": "hiv/hiv-followup.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "visit-action",
@@ -1016,8 +934,7 @@
       "path": "hiv/hiv-intake.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "visit-action",
@@ -1029,8 +946,7 @@
       "path": "hiv/hiv-psychosocial.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "visit-action",
@@ -1042,8 +958,7 @@
       "path": "hiv/pmtct-followup.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "visit-action",
@@ -1055,8 +970,7 @@
       "path": "hiv/pmtct-intake.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "visit-action",
@@ -1072,8 +986,7 @@
       "path": "hiv/prep-followup.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "visit-action",
@@ -1088,8 +1001,7 @@
       "path": "hiv/prep-intake.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "visit-action",
@@ -1104,8 +1016,7 @@
       "path": "hiv/section-eid-plan.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "section"
@@ -1116,8 +1027,7 @@
       "path": "hiv/section-eid-protection.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "section"
@@ -1128,8 +1038,7 @@
       "path": "hiv/section-hiv-assessment.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "section"
@@ -1140,8 +1049,7 @@
       "path": "hiv/section-hiv-history.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "section"
@@ -1152,8 +1060,7 @@
       "path": "hiv/section-hiv-plan.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "section"
@@ -1164,8 +1071,7 @@
       "path": "hiv/section-hiv-state.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "section"
@@ -1176,8 +1082,7 @@
       "path": "hiv/section-pmtct-history.xml",
       "offered": {
         "central": false,
-        "hiv": true,
-        "hsn": false
+        "hiv": true
       },
       "entry": {
         "kind": "section"
@@ -1188,8 +1093,7 @@
       "path": "hiv/section-risk-factors.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "unreferenced",
       "detail": "not in `encounterTypeConfig.js`, no subform anywhere, no pihcore or config reference. **Has a spec**"
@@ -1199,8 +1103,7 @@
       "path": "hiv/section-symptoms.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "unreferenced",
       "detail": "same. **Has a spec**"
@@ -1210,8 +1113,7 @@
       "path": "hiv/vct.xml",
       "offered": {
         "central": true,
-        "hiv": true,
-        "hsn": true
+        "hiv": true
       },
       "entry": {
         "kind": "visit-action",
@@ -1226,8 +1128,7 @@
       "path": "hiv/iSantePlus/Adherence.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "retired",
       "detail": "`enableHIViSantePlus` (:3637) is a private method that nothing calls; comment 'iSantePlus forms were added but should not appear'. Visit page still has VIEW/edit entries for its type; a direct URL would still open it"
@@ -1237,8 +1138,7 @@
       "path": "hiv/iSantePlus/SaisiePremiereVisiteAdult.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "retired",
       "detail": "same (:3643)"
@@ -1248,8 +1148,7 @@
       "path": "hiv/iSantePlus/SaisiePremiereVisitePediatrique.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "retired",
       "detail": "same (:3651)"
@@ -1259,8 +1158,7 @@
       "path": "hiv/iSantePlus/VisiteDeSuivi.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "retired",
       "detail": "same (:3659)"
@@ -1270,8 +1168,7 @@
       "path": "hiv/iSantePlus/VisiteDeSuiviPediatrique.xml",
       "offered": {
         "central": false,
-        "hiv": false,
-        "hsn": false
+        "hiv": false
       },
       "reason": "retired",
       "detail": "same (:3667)"
