@@ -12,8 +12,8 @@
   ~ Copyright (C) OpenMRS, LLC.  All Rights Reserved.
   -->
 
-<htmlform id="check-in-form" formUuid="660f4e34-b4c2-4666-bd9e-f7c07bac8190" formName="Checkin"
-          formEncounterType="55a0d3ea-a4d7-4e88-8f01-5aceb2d3c61b" formVersion="4.0">
+<htmlform id="check-in-form" formUuid="f0aa405c-b70b-45b0-a606-270b979061f0" formName="Checkin"
+          formEncounterType="55a0d3ea-a4d7-4e88-8f01-5aceb2d3c61b" formVersion="4.2">
 
     <!-- ==========================================================================================
          SITE-SPECIFIC "TYPE OF VISIT" LISTS (HAI-1323)
@@ -118,6 +118,7 @@
                                 <render acId="PIH:6192" aLabel="zl.checkin.emergency"/>
                                 <render acId="PIH:5489" aLabel="zl.checkin.mentalHealth"/>
                                 <render acId="PIH:10346" aLabel="zl.checkin.vaccination"/>
+                                <render acId="PIH:11376" aLabel="pihcore.counselTest"/>
                             </repeat>
                             <includeIf velocityTest="($patient.getAge($encounter.getEncounterDatetime()) &gt; 10) &amp;&amp; $patient.gender == 'F'">
                                 <repeat>
@@ -165,7 +166,9 @@
                                             </div>
                                         </field>
                                     </template>
-                                    <render acId="PIH:8883" aLabel="pihcore.mentalhealth.Psychosocial"/>
+                                    <render acId="PIH:21984" aLabel="pihcore.recordsRoom"/>
+                                    <render acId="PIH:13452" aLabel="pihcore.cashier"/>
+                                    <render acId="PIH:8883"  aLabel="pihcore.mentalhealth.Psychosocial"/>
                                     <render acId="PIH:21167" aLabel="pihcore.birthCert"/>
                                     <render acId="PIH:21166" aLabel="pihcore.injuryCert"/>
                                     <render acId="PIH:7694" aLabel="pihcore.prenupCert"/>
@@ -368,6 +371,7 @@
                                             </div>
                                         </field>
                                     </template>
+                                    <render acId="PIH:21984" aLabel="pihcore.recordsRoom"/>
                                     <render acId="PIH:8883" aLabel="pihcore.mentalhealth.Psychosocial"/>
                                     <render acId="PIH:21167" aLabel="pihcore.birthCert"/>
                                     <render acId="PIH:21166" aLabel="pihcore.injuryCert"/>
@@ -550,7 +554,7 @@
                                             </div>
                                         </field>
                                     </template>
-
+                                    <render acId="PIH:21984" aLabel="pihcore.recordsRoom"/>
                                     <render acId="PIH:8883"  aLabel="mentalhealth.Psychosocial"/>
                                     <render acId="PIH:21167" aLabel="birthCert"/>
                                     <render acId="PIH:21166" aLabel="injuryCert"/>

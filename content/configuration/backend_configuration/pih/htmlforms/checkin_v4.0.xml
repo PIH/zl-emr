@@ -1,0 +1,701 @@
+<!--
+  ~ The contents of this file are subject to the OpenMRS Public License
+  ~ Version 1.0 (the "License"); you may not use this file except in
+  ~ compliance with the License. You may obtain a copy of the License at
+  ~ http://license.openmrs.org
+  ~
+  ~ Software distributed under the License is distributed on an "AS IS"
+  ~ basis, WITHOUT WARRANTY OF ANY KIND, either express or implied. See the
+  ~ License for the specific language governing rights and limitations
+  ~ under the License.
+  ~
+  ~ Copyright (C) OpenMRS, LLC.  All Rights Reserved.
+  -->
+
+<htmlform id="check-in-form" formUuid="660f4e34-b4c2-4666-bd9e-f7c07bac8190" formName="Checkin"
+          formEncounterType="55a0d3ea-a4d7-4e88-8f01-5aceb2d3c61b" formVersion="4.0">
+
+    <!-- ==========================================================================================
+         SITE-SPECIFIC "TYPE OF VISIT" LISTS (HAI-1323)
+         THE TYPE-OF-VISIT QUESTION BELOW HAS THREE VERSIONS: SSPE, CANGE, AND ALL OTHER SITES.
+         Which one shows is decided by the visit's location, or, when there is no visit yet, by the
+         session location; either may be the site's visit location or any location below it
+         (Location.isInHierarchy checks every ancestor). isInHierarchy(location, root) is a static method;
+         velocity can only call it on an object, so it is called on the location being tested.
+         Use velocity and/or/!, not &amp;&amp;: macro values are substituted into the form unescaped.
+         ========================================================================================== -->
+    <macros>
+        <macro key="checkinSiteCange" value="(($visit and $visit.visit.location.isInHierarchy($visit.visit.location, $fn.location('328f68e4-0370-102d-b0e3-001ec94a0cc1'))) or (!$visit and $sessionContext.sessionLocation.isInHierarchy($sessionContext.sessionLocation, $fn.location('328f68e4-0370-102d-b0e3-001ec94a0cc1'))))"/>
+        <macro key="checkinSiteSspe" value="(($visit and $visit.visit.location.isInHierarchy($visit.visit.location, $fn.location('209c84cf-4cd7-4908-a946-030499c1ff75'))) or (!$visit and $sessionContext.sessionLocation.isInHierarchy($sessionContext.sessionLocation, $fn.location('209c84cf-4cd7-4908-a946-030499c1ff75'))))"/>
+    </macros>
+
+    <!-- redirect to the check-in app upon save if we are in that context -->
+    <includeIf velocityTest="$sessionContext.session.getAttribute('currentAppId') == 'mirebalais.liveCheckin'">
+        <!-- if archives room is enabled we prompt for pulling dossier first -->
+        <includeIf velocityTest="$config.isComponentEnabled('archives')">
+            <redirectOnSave url="/paperrecord/requestPaperRecord.page?patientId={{patient.id}}&amp;returnProvider=pihcore&amp;returnPage=router/currentAppRouter"/>
+        </includeIf>
+
+        <includeIf velocityTest="!$config.isComponentEnabled('archives')">
+            <!-- otherwise redirect directly back to the check-in app -->
+            <redirectOnSave url="/coreapps/findpatient/findPatient.page?app=mirebalais.liveCheckin"/>
+        </includeIf>
+    </includeIf>
+
+    <!-- START ENTER/EDIT VERSION OF THE FORM -->
+    <ifMode mode="VIEW" include="false">
+        <style>
+            span.bside {
+                display: inline-block;
+            }
+        </style>
+
+        <script type="text/javascript">
+
+            jq(function() {
+
+                // hack to make the datepicker show when the form is opened
+                getField('encounterDate.value').datepicker('show');
+
+                //Calling the function to restrict only number in a input which takes the input id in parameter
+               restrictInputOnlyNumber("receiptNumber")
+
+            });
+
+        </script>
+
+        <section id="checkin" sectionTag="section" headerStyle="title" headerCode="mirebalais.retrospectiveCheckin.label">
+
+            <fieldset field-separator=", ">
+                <legend><uimessage code="pihcore.details"/></legend>
+                <h3><uimessage code="pihcore.details"/></h3>
+                <subform path="configuration/pih/subforms/encounter-provider-location-date.xml">
+                    <label subform-parameter="encounter-provider-label">
+                        <uimessage code="mirebalais.retrospectiveCheckin.provider.label"/>
+                    </label>
+                    <span subform-parameter="encounter-provider-widget">
+                        <encounterProviderAndRole default="currentUser"
+                                                  encounterRole="cbfe0b9d-9923-404c-941b-f048adc8cdc0"
+                                                  required="true"/>
+                    </span>
+                    <label subform-parameter="encounter-location-label">
+                        <uimessage code="mirebalais.retrospectiveCheckin.location.label"/>
+                    </label>
+                    <span subform-parameter="encounter-location-widget">
+                        <encounterLocation default="SessionAttribute:emrContext.sessionLocationId"
+                                           tags="Check-In Location"/>
+                    </span>
+                    <label subform-parameter="encounter-date-label">
+                        <uimessage code="mirebalais.retrospectiveCheckin.checkinDate.label"/>
+                    </label>
+                </subform>
+            </fieldset>
+
+            <fieldset id="type-of-visit-question" >
+                <legend>
+                    <uimessage code="mirebalais.retrospectiveCheckin.visitType.label"/>
+                </legend>
+                <h3>
+                    <uimessage code="mirebalais.retrospectiveCheckin.visitType.label"/>
+                </h3>
+
+                <!-- ==========================================================================
+                     START OF TYPE OF VISIT, VERSION 1 OF 3: SSPE (SAINT-MARC SSPE) ONLY
+                     ========================================================================== -->
+                <includeIf velocityTest="$checkinSiteSspe">
+                    <div class="two-columns">
+                        <div>
+                            <repeat>
+                                <template>
+                                    <field>
+                                        <div>
+                                            <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                 answerConceptId="{acId}" answerCode="{aLabel}"/>
+                                        </div>
+                                    </field>
+                                </template>
+                                <render acId="PIH:7705" aLabel="zl.checkin.generalConsult"/>
+                                <render acId="PIH:6192" aLabel="zl.checkin.emergency"/>
+                                <render acId="PIH:5489" aLabel="zl.checkin.mentalHealth"/>
+                                <render acId="PIH:10346" aLabel="zl.checkin.vaccination"/>
+                            </repeat>
+                            <includeIf velocityTest="($patient.getAge($encounter.getEncounterDatetime()) &gt; 10) &amp;&amp; $patient.gender == 'F'">
+                                <repeat>
+                                    <template>
+                                        <field>
+                                            <div>
+                                                <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                     answerConceptId="{acId}" answerCode="{aLabel}"/>
+                                            </div>
+                                        </field>
+                                    </template>
+                                    <render acId="PIH:ANTENATAL CLINIC" aLabel="zl.checkin.sspe.anc"/>
+                                    <render acId="PIH:FAMILY PLANNING SERVICES" aLabel="zl.checkin.sspe.familyPlanning"/>
+                                </repeat>
+                            </includeIf>
+                            <repeat>
+                                <template>
+                                    <field>
+                                        <div>
+                                            <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                 answerConceptId="{acId}" answerCode="{aLabel}"/>
+                                        </div>
+                                    </field>
+                                </template>
+                                <render acId="PIH:8880" aLabel="zl.checkin.sspe.procedure"/>
+                                <render acId="PIH:6190" aLabel="zl.checkin.laboratory"/>
+                                <render acId="PIH:8882" aLabel="zl.checkin.pharmacy"/>
+                            </repeat>
+                        </div>
+                        <div>
+                            <div>
+                                <field>
+                                    <b>
+                                        <label for="cert-visit">
+                                            <uimessage code="pihcore.otherNonMedServices"/>
+                                        </label>
+                                    </b>
+                                </field>
+                                <repeat>
+                                    <template>
+                                        <field>
+                                            <div>
+                                                <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                     answerConceptId="{acId}" answerCode="{aLabel}"/>
+                                            </div>
+                                        </field>
+                                    </template>
+                                    <render acId="PIH:8883" aLabel="pihcore.mentalhealth.Psychosocial"/>
+                                    <render acId="PIH:21167" aLabel="pihcore.birthCert"/>
+                                    <render acId="PIH:21166" aLabel="pihcore.injuryCert"/>
+                                    <render acId="PIH:7694" aLabel="pihcore.prenupCert"/>
+                                </repeat>
+                            </div>
+                        </div>
+                    </div>
+                </includeIf>
+                <!-- ==========================================================================
+                     END OF TYPE OF VISIT, VERSION 1 OF 3: SSPE (SAINT-MARC SSPE) ONLY
+                     ========================================================================== -->
+
+                <!-- ==========================================================================
+                     START OF TYPE OF VISIT, VERSION 2 OF 3: CANGE ONLY
+                     ========================================================================== -->
+                <includeIf velocityTest="$checkinSiteCange">
+                    <div class="two-columns">
+                        <div>
+                            <repeat>
+                                <template>
+                                    <field>
+                                        <div>
+                                            <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                 answerConceptId="{acId}" answerCode="{aLabel}"/>
+                                        </div>
+                                    </field>
+                                </template>
+                                <render acId="PIH:6192" aLabel="zl.checkin.emergency"/>
+                            </repeat>
+                            <div>
+                                <field>
+                                    <b>
+                                        <label for="inpatient-care-visit">
+                                            <uimessage code="zl.checkin.cange.inpatientCare"/>
+                                        </label>
+                                    </b>
+                                </field>
+                                <repeat>
+                                    <template>
+                                        <field>
+                                            <div>
+                                                <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                     answerConceptId="{acId}" answerCode="{aLabel}"/>
+                                            </div>
+                                        </field>
+                                    </template>
+                                    <render acId="PIH:HOSPITAL PEDIATRICS" aLabel="zl.checkin.cange.pedsInpatient"/>
+                                    <render acId="PIH:21727" aLabel="zl.checkin.cange.internalMedicine"/>
+                                    <render acId="PIH:21728" aLabel="zl.checkin.cange.surgeryInpatient"/>
+                                </repeat>
+                            </div>
+                            <includeIf velocityTest="($patient.getAge($encounter.getEncounterDatetime()) &gt; 10) &amp;&amp; $patient.gender == 'F'">
+                                <div>
+                                    <field>
+                                        <b>
+                                            <label for="womensHealth-visit">
+                                                <uimessage code="zl.checkin.cange.womensHealthClinic"/>
+                                            </label>
+                                        </b>
+                                    </field>
+                                    <repeat>
+                                        <template>
+                                            <field>
+                                                <div>
+                                                    <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                         answerConceptId="{acId}" answerCode="{aLabel}"/>
+                                                </div>
+                                            </field>
+                                        </template>
+                                        <render acId="PIH:ANTENATAL CLINIC" aLabel="zl.checkin.cange.prenatal"/>
+                                        <render acId="CIEL:166625" aLabel="zl.checkin.cange.postnatal"/>
+                                        <render acId="PIH:21722" aLabel="zl.checkin.cange.gynProcedure"/>
+                                        <render acId="CIEL:165013" aLabel="zl.checkin.cange.gynecology"/>
+                                        <render acId="PIH:FAMILY PLANNING SERVICES" aLabel="zl.checkin.cange.familyPlanning"/>
+                                    </repeat>
+                                </div>
+                            </includeIf>
+                            <div>
+                                <field>
+                                    <b>
+                                        <label for="community-health-visit">
+                                            <uimessage code="zl.checkin.cange.communityHealth"/>
+                                        </label>
+                                    </b>
+                                </field>
+                                <repeat>
+                                    <template>
+                                        <field>
+                                            <div>
+                                                <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                     answerConceptId="{acId}" answerCode="{aLabel}"/>
+                                            </div>
+                                        </field>
+                                    </template>
+                                    <render acId="PIH:10346" aLabel="zl.checkin.vaccination"/>
+                                </repeat>
+                            </div>
+                            <div>
+                                <field>
+                                    <b>
+                                        <label for="pharmacy-visit">
+                                            <uimessage code="zl.checkin.pharmacy"/>
+                                        </label>
+                                    </b>
+                                </field>
+                                <repeat>
+                                    <template>
+                                        <field>
+                                            <div>
+                                                <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                     answerConceptId="{acId}" answerCode="{aLabel}"/>
+                                            </div>
+                                        </field>
+                                    </template>
+                                    <render acId="PIH:8882" aLabel="zl.checkin.cange.outpatientPharmacy"/>
+                                </repeat>
+                            </div>
+                            <div>
+                                <field>
+                                    <b>
+                                        <label for="peds-outpatient-visit">
+                                            <uimessage code="zl.checkin.cange.pedsOutpatientClinic"/>
+                                        </label>
+                                    </b>
+                                </field>
+                                <repeat>
+                                    <template>
+                                        <field>
+                                            <div>
+                                                <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                     answerConceptId="{acId}" answerCode="{aLabel}"/>
+                                            </div>
+                                        </field>
+                                    </template>
+                                    <render acId="CIEL:165048" aLabel="zl.checkin.cange.consultation"/>
+                                </repeat>
+                            </div>
+                        </div>
+                        <div>
+                            <div>
+                                <field>
+                                    <b>
+                                        <label for="adult-outpatient-visit">
+                                            <uimessage code="zl.checkin.cange.adultOutpatientClinic"/>
+                                        </label>
+                                    </b>
+                                </field>
+                                <repeat>
+                                    <template>
+                                        <field>
+                                            <div>
+                                                <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                     answerConceptId="{acId}" answerCode="{aLabel}"/>
+                                            </div>
+                                        </field>
+                                    </template>
+                                    <render acId="PIH:5489" aLabel="zl.checkin.mentalHealth"/>
+                                    <render acId="PIH:Oncology" aLabel="zl.checkin.cange.oncology"/>
+                                    <render acId="CIEL:168363" aLabel="zl.checkin.cange.ncd"/>
+                                    <render acId="PIH:8880" aLabel="zl.checkin.cange.procedures"/>
+                                    <render acId="CIEL:165019" aLabel="zl.checkin.cange.intMedConsult"/>
+                                    <render acId="PIH:General Surgical Consultation" aLabel="zl.checkin.cange.surgeryConsult"/>
+                                    <render acId="PIH:7706" aLabel="zl.checkin.cange.dental"/>
+                                </repeat>
+                            </div>
+                            <div>
+                                <field>
+                                    <b>
+                                        <label for="lab-visit">
+                                            <uimessage code="zl.checkin.laboratory"/>
+                                        </label>
+                                    </b>
+                                </field>
+                                <repeat>
+                                    <template>
+                                        <field>
+                                            <div>
+                                                <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                     answerConceptId="{acId}" answerCode="{aLabel}"/>
+                                            </div>
+                                        </field>
+                                    </template>
+                                    <render acId="PIH:6190" aLabel="zl.checkin.cange.outpatientLab"/>
+                                </repeat>
+                            </div>
+                            <div>
+                                <field>
+                                    <b>
+                                        <label for="cert-visit">
+                                            <uimessage code="pihcore.otherNonMedServices"/>
+                                        </label>
+                                    </b>
+                                </field>
+                                <repeat>
+                                    <template>
+                                        <field>
+                                            <div>
+                                                <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                     answerConceptId="{acId}" answerCode="{aLabel}"/>
+                                            </div>
+                                        </field>
+                                    </template>
+                                    <render acId="PIH:8883" aLabel="pihcore.mentalhealth.Psychosocial"/>
+                                    <render acId="PIH:21167" aLabel="pihcore.birthCert"/>
+                                    <render acId="PIH:21166" aLabel="pihcore.injuryCert"/>
+                                    <render acId="PIH:7694" aLabel="pihcore.prenupCert"/>
+                                </repeat>
+                            </div>
+                        </div>
+                    </div>
+                </includeIf>
+                <!-- ==========================================================================
+                     END OF TYPE OF VISIT, VERSION 2 OF 3: CANGE ONLY
+                     ========================================================================== -->
+
+                <!-- ==========================================================================
+                     START OF TYPE OF VISIT, VERSION 3 OF 3: ALL OTHER SITES (NOT SSPE, NOT CANGE)
+                     ========================================================================== -->
+                <includeIf velocityTest="!$checkinSiteCange and !$checkinSiteSspe">
+                    <div class="two-columns">
+                        <div>
+                            <div>
+                                <repeat>
+                                    <template>
+                                        <field>
+                                            <div>
+                                                <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                     answerConceptId="{acId}" answerCode="{aLabel}"/>
+                                            </div>
+                                        </field>
+                                    </template>
+                                    <render acId="PIH:7705" aLabel="pihcore.generalConsult"/>
+                                    <render acId="CIEL:165048" aLabel="pihcore.pedConsult"/>
+                                    <render acId="CIEL:165019" aLabel="pihcore.intMedConsult"/>
+                                    <render acId="PIH:6192" aLabel="pihcore.emergency" />
+                                    <render acId="PIH:7706" aLabel="pihcore.location.dental"/>
+                                    <render acId="CIEL:168363" aLabel="pih.ncdConsult"/>
+                                    <render acId="PIH:Oncology" aLabel="pih.task.oncologyConsultNote.label"/>
+                                    <render acId="PIH:9355" aLabel="pihcore.radiology"/>
+                                    <render acId="PIH:6190"  aLabel="pihcore.labVisit"/>
+                                </repeat>
+                            </div>
+
+                            <div>
+                                <field>
+                                    <b>
+                                        <label for="surgery-consult-visit">
+                                            <uimessage code="pihcore.surgeryConsult"/>
+                                        </label>
+                                    </b>
+                                </field>
+                                <repeat>
+                                    <template>
+                                        <field>
+                                            <div>
+                                                <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                     answerConceptId="{acId}" answerCode="pihcore.{aLabel}"/>
+                                            </div>
+                                        </field>
+                                    </template>
+                                    <render acId="PIH:General Surgical Consultation" aLabel="genSurgery"/>
+                                    <render acId="PIH:Orthopedic Surgical Consultation" aLabel="orthoSurgery"/>
+                                    <render acId="PIH:21719" aLabel="uroSurgery"/>
+                                    <render acId="PIH:21720" aLabel="eyeSurgery"/>
+                                </repeat>
+                            </div>
+
+                            <includeIf velocityTest="($patient.getAge($encounter.getEncounterDatetime()) &gt; 10) &amp;&amp; $patient.gender == 'F'">
+                                <div>
+                                    <field>
+                                        <b>
+                                            <label for="womensHealth-visit">
+                                                <uimessage code="pihcore.womensHealth"/>
+                                            </label>
+                                        </b>
+                                    </field>
+                                    <repeat>
+                                        <template>
+                                            <field>
+                                                <div>
+                                                    <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                         answerConceptId="{acId}" answerCode="pihcore.{aLabel}"/>
+                                                </div>
+                                            </field>
+                                        </template>
+                                        <render acId="PIH:ANTENATAL CLINIC" aLabel="antenatal"/>
+                                        <render acId="CIEL:166625" aLabel="postnatalConsult"/>
+                                        <render acId="PIH:FAMILY PLANNING SERVICES" aLabel="familyPlanning.title"/>
+                                        <render acId="PIH:Labor and delivery visit" aLabel="anc.delivery.title"/>
+                                        <render acId="CIEL:165013" aLabel="gyn"/>
+                                        <render acId="CIEL:1171" aLabel="c-section"/>
+                                        <render acId="PIH:21722" aLabel="gynIntervent"/>
+                                    </repeat>
+                                </div>
+                            </includeIf>
+
+                        </div>
+
+                        <div>
+                            <div>
+                                <field>
+                                    <b>
+                                        <label for="surgery-visit">
+                                            <uimessage code="pihcore.surgeryIntervent"/>
+                                        </label>
+                                    </b>
+                                </field>
+                                <field>
+                                    <label>
+                                        <uimessage code="pihcore.genSurgery"/>:
+                                    </label>
+                                </field>
+                                <field>
+                                    <div class="indented">
+                                        <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                             answerConceptId="PIH:20330" answerCode="pihcore.minorSurgery"/>
+                                    </div>
+                                </field>
+                                <field>
+                                    <div class="indented">
+                                        <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                             answerConceptId="PIH:21723" answerCode="pihcore.majorSurgery"/>
+                                    </div>
+                                </field>
+                                <repeat>
+                                    <template>
+                                        <field>
+                                            <div>
+                                                <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                     answerConceptId="{acId}" answerCode="pihcore.{aLabel}"/>
+                                            </div>
+                                        </field>
+                                    </template>
+                                    <render acId="PIH:21724" aLabel="orthoSurgery"/>
+                                    <render acId="PIH:21725" aLabel="eyeSurgery"/>
+                                    <render acId="PIH:21726" aLabel="uroSurgery"/>
+                                    <render acId="PIH:SURGERY" aLabel="otherSurgery"/>
+                                </repeat>
+                            </div>
+
+                            <div>
+                                <field>
+                                    <b>
+                                        <label for="hospital-visit">
+                                            <uimessage code="pihcore.hospitalized"/>
+                                        </label>
+                                    </b>
+
+                                </field>
+                                <repeat>
+                                    <template>
+                                        <field>
+                                            <div>
+                                                <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                     answerConceptId="{acId}" answerCode="pihcore.inpatient{aLabel}"/>
+                                            </div>
+                                        </field>
+                                    </template>
+                                    <render acId="PIH:21727" aLabel="IntMed"/>
+                                    <render acId="PIH:21728" aLabel="Surgery"/>
+                                    <render acId="PIH:21729" aLabel="PreOp"/>
+                                    <render acId="PIH:21730" aLabel="PostOp"/>
+                                    <render acId="PIH:HOSPITAL PEDIATRICS" aLabel="Peds"/>
+                                    <render acId="PIH:MATERNITY WARD" aLabel="Maternity"/>
+                                </repeat>
+                            </div>
+
+                            <div>
+                                <field>
+                                    <b>
+                                        <label for="cert-visit">
+                                            <uimessage code="pihcore.otherNonMedServices"/>
+                                        </label>
+                                    </b>
+                                </field>
+                                <repeat>
+                                    <template>
+                                        <field>
+                                            <div>
+                                                <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                     answerConceptId="{acId}" answerCode="pihcore.{aLabel}"/>
+                                            </div>
+                                        </field>
+                                    </template>
+
+                                    <render acId="PIH:8883"  aLabel="mentalhealth.Psychosocial"/>
+                                    <render acId="PIH:21167" aLabel="birthCert"/>
+                                    <render acId="PIH:21166" aLabel="injuryCert"/>
+                                    <render acId="PIH:7694"  aLabel="prenupCert"/>
+                                    <!-- render acId="PIH:7702"  aLabel="healthCert"/ -->
+                                </repeat>
+                            </div>
+                        </div>
+                    </div>
+                </includeIf>
+                <!-- ==========================================================================
+                     END OF TYPE OF VISIT, VERSION 3 OF 3: ALL OTHER SITES (NOT SSPE, NOT CANGE)
+                     ========================================================================== -->
+            </fieldset>
+
+            <obsgroup groupingConceptId="PIH:Payment construct">
+                <fieldset id="payment-amount-question" class="required">
+                    <legend>
+                        <uimessage code="mirebalais.retrospectiveCheckin.paymentAmount.label"/>
+                    </legend>
+                    <h3>
+                        <uimessage code="mirebalais.retrospectiveCheckin.paymentAmount.label"/>
+                    </h3>
+                    <p class="left" style="color:grey">
+                        <obs conceptId="PIH:Payment amount" id="paymentAmount"
+                             showUnits="pihcore.currencySpaced" unitsCssClass="append-to-value" />
+                    </p>
+
+                </fieldset>
+
+             
+                <fieldset id="receipt-number-question">
+                    <legend>
+                        <uimessage code="mirebalais.retrospectiveCheckin.receiptNumber.label"/>
+                    </legend>
+                    <h3>
+                        <uimessage code="mirebalais.retrospectiveCheckin.receiptNumber.label"/>
+                    </h3>
+
+                    <p class="left">
+                        <obs conceptId="PIH:Receipt number" id="receiptNumber" showUnits="false"
+                             unitsCssClass="append-to-value"  />
+                        <br/>
+                        
+                    </p>
+
+                </fieldset>
+            </obsgroup>
+
+
+            <ifMode mode="ENTER" include="true">
+
+                <!-- ask about printing a wristband if there is a wristband configured at this location -->
+                <includeIf velocityTest="$printer.fn.isDefaultPrinterConfigured($sessionContext.sessionLocation, $printer.type.WRISTBAND)">
+
+                    <fieldset id="print-wristband-question" class="required">
+                        <legend>
+                            <uimessage code="mirebalais.checkin.printWristband"/>
+                        </legend>
+                        <h3>
+                            <uimessage code="mirebalais.checkin.printWristband"/>
+                        </h3>
+                        <span class="error field-error" style="display: none" id="print-wristband-error"></span>
+                        <p class="left">
+                            <select id="print-wristband" size="2">
+                                <option value="true" selected="selected"><uimessage code="emr.yes"/></option>
+                                <option value="false"><uimessage code="emr.no"/></option>
+                            </select>
+                        </p>
+                    </fieldset>
+
+                </includeIf>
+            </ifMode>
+
+            </section>
+
+        <submit/>
+    </ifMode>
+    <!-- END ENTER/EDIT VERSION OF THE FORM -->
+
+    <!-- START VIEW VERSION OF THE FORM (just display answers to obs, not section title or provider, date, location) -->
+    <ifMode mode="VIEW">
+
+        <section id="checkin" sectionTag="section" headerStyle="title" headerLabel="">
+
+            <span id="most-recent-encounter-title" style="display:none"><!--The Most Recent Encounter app in Core Apps replaces this with the "most recent" label--></span>
+
+            <fieldset id="type-of-visit-question">
+                <legend>
+                    <uimessage code="mirebalais.retrospectiveCheckin.visitType.label"/>
+                </legend>
+                <h3>
+                    <uimessage code="mirebalais.retrospectiveCheckin.visitType.label"/>
+                </h3>
+
+                <!-- support displaying up to 12 type of visit obs -->
+                <p class="multilines-display">
+                    <obs conceptId="PIH:Type of HUM visit" id="typeOfVisit" />
+                    <obs conceptId="PIH:Type of HUM visit" id="typeOfVisit" />
+                    <obs conceptId="PIH:Type of HUM visit" id="typeOfVisit" />
+                    <obs conceptId="PIH:Type of HUM visit" id="typeOfVisit" />
+                    <obs conceptId="PIH:Type of HUM visit" id="typeOfVisit" />
+                    <obs conceptId="PIH:Type of HUM visit" id="typeOfVisit" />
+                    <obs conceptId="PIH:Type of HUM visit" id="typeOfVisit" />
+                    <obs conceptId="PIH:Type of HUM visit" id="typeOfVisit" />
+                    <obs conceptId="PIH:Type of HUM visit" id="typeOfVisit" />
+                    <obs conceptId="PIH:Type of HUM visit" id="typeOfVisit" />
+                    <obs conceptId="PIH:Type of HUM visit" id="typeOfVisit" />
+                    <obs conceptId="PIH:Type of HUM visit" id="typeOfVisit" />
+                </p>
+            </fieldset>
+
+            <obsgroup groupingConceptId="PIH:Payment construct">
+                <fieldset id="payment-amount-question" class="required">
+                    <legend>
+                        <uimessage code="mirebalais.retrospectiveCheckin.paymentAmount.label"/>
+                    </legend>
+                    <h3>
+                        <uimessage code="mirebalais.retrospectiveCheckin.paymentAmount.label"/>
+                    </h3>
+
+                    <p class="left" style="color:grey">
+                        <obs conceptId="PIH:Payment amount" id="paymentAmount"
+                             showUnits="pihcore.currencySpaced" unitsCssClass="append-to-value" />
+                    </p>
+                </fieldset>
+
+                <fieldset id="receipt-number-question">
+                    <legend>
+                        <uimessage code="mirebalais.retrospectiveCheckin.receiptNumber.label"/>
+                    </legend>
+                    <h3>
+                        <uimessage code="mirebalais.retrospectiveCheckin.receiptNumber.label"/>
+                    </h3>
+
+                    <p class="left">
+                        <obs conceptId="PIH:Receipt number" id="receiptNumber" showUnits="false"
+                             unitsCssClass="append-to-value" style="dropdown" />
+                    </p>
+                </fieldset>
+            </obsgroup>
+
+        </section>
+    </ifMode>
+    <!-- END VIEW VERSION OF THE FORM -->
+
+
+</htmlform>
