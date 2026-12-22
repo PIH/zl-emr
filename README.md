@@ -24,13 +24,22 @@ Component versions are defined in `distro/pom.xml` and resolved into `distro/ope
 
 ## Supported Configuration Profiles
 
-| Site | PIH Config |
-|---|---|
-| `ci` | `haiti,haiti-boucancarre,haiti-local-idgen` |
-| `hiv-ci` | `haiti,haiti-hiv,haiti-hiv-ci` |
-| `zl-ci` | `haiti,haiti-central,haiti-zl-ci` |
+| Site | PIH Config on the CI server | PIH Config for a local copy |
+|---|---|---|
+| `ci` | `haiti,haiti-boucancarre,haiti-local-idgen` | `haiti,haiti-boucancarre,haiti-local-idgen` |
+| `hiv-ci` | `haiti,haiti-hiv,haiti-hiv-ci` | `haiti,haiti-hiv,haiti-hiv-ci` |
+| `zl-ci` | `haiti,haiti-central,haiti-zl-ci` | `haiti,haiti-central,haiti-local-idgen` |
 
-These are the three sites with automated CI/CD. Nightly seed images are built per base config
+These are the three sites with automated CI/CD. The local-copy column is what the `*.env` files, the
+SDK prompt and the smoke and e2e tests use. For `zl-ci` it swaps `haiti-zl-ci` for `haiti-local-idgen`,
+which turns on the local ZL identifier generator; a new local server has no other source of ZL
+identifiers. Adding `haiti-zl-ci` as well (`haiti,haiti-central,haiti-zl-ci,haiti-local-idgen`) also works.
+
+Site profiles are removed when a site moves to ZL Central (`haiti-hsn` and `haiti-sspe` are gone).
+A server whose PIH Config names a removed profile fails at startup: change its PIH Config to one of
+the profiles above (see [Changing the PIH Config of an existing server](#changing-the-pih-config-of-an-existing-server)).
+
+Nightly seed images are built per base config
 lineage rather than per site: `ci`, `hiv-ci`, and `zl-ci` all use the `haiti` lineage, published as
 `partnersinhealth/zl-emr-seed-haiti`. See [CI and Publishing](#ci-and-publishing) below. Many
 other `pih-config-*.json` profiles exist under `content/configuration/backend_configuration/pih/`
@@ -74,6 +83,16 @@ DB_PORT=3308 \
 DB_PASSWORD=password \
 openmrs-sdk create <server-id>
 ```
+
+#### Changing the PIH Config of an existing server
+
+The SDK saves the PIH Config in `~/openmrs/<server-id>/openmrs-server.properties` as
+`property.pih.config=...`. The `property.` prefix is how the SDK stores a runtime property (here it is
+prompted for by `property.pih.config.prompt` in `distro/openmrs-distro.properties`). When it runs the
+server, the SDK passes it on as the `pih.config` property, which is what pihcore reads (from a system or
+runtime property). A server set up without the SDK sets `pih.config=...` in `openmrs-runtime.properties`.
+To change it, edit the `property.pih.config` line, then run `openmrs-sdk update-config <server-id>`
+(or `openmrs-sdk update <server-id>`) and restart.
 
 #### Running an SDK server
 
@@ -140,7 +159,7 @@ The same pattern applies to `ci.env` and `hiv-ci.env` — substitute the instanc
 
 ## CI and Publishing
 
-CI is handled by GitHub Actions. On every push to `master`, the [Build and deploy](.github/workflows/build-and-deploy.yml) workflow:
+CI is handled by GitHub Actions. On every push to `master`, the [Build and deploy](.github/workflows/build-and-deploy-to-openmrs-jfrog.yml) workflow:
 
 1. Builds and publishes the Maven artifact to [Maven Central](https://central.sonatype.com/artifact/org.pih.openmrs/zl-distro) as `org.pih.openmrs:zl-distro`.
 2. Builds and pushes a multi-platform Docker image (amd64 + arm64) to Docker Hub at [`partnersinhealth/zl-emr`](https://hub.docker.com/r/partnersinhealth/zl-emr), tagged with both `latest` and the Maven project version.
