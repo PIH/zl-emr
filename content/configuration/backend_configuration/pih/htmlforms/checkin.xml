@@ -116,6 +116,7 @@
                                 </template>
                                 <render acId="PIH:7705" aLabel="zl.checkin.generalConsult"/>
                                 <render acId="PIH:6192" aLabel="zl.checkin.emergency"/>
+                                <render acId="PIH:11376" aLabel="pihcore.vitalSigns" />
                                 <render acId="PIH:5489" aLabel="zl.checkin.mentalHealth"/>
                                 <render acId="PIH:10346" aLabel="zl.checkin.vaccination"/>
                                 <render acId="PIH:11376" aLabel="pihcore.counselTest"/>
@@ -168,6 +169,7 @@
                                     </template>
                                     <render acId="PIH:21984" aLabel="pihcore.recordsRoom"/>
                                     <render acId="PIH:13452" aLabel="pihcore.cashier"/>
+                                    <!-- ToDo:  Check these 4.  Not listed on the google spreadsheet -->
                                     <render acId="PIH:8883"  aLabel="pihcore.mentalhealth.Psychosocial"/>
                                     <render acId="PIH:21167" aLabel="pihcore.birthCert"/>
                                     <render acId="PIH:21166" aLabel="pihcore.injuryCert"/>
@@ -215,6 +217,7 @@
                                             </div>
                                         </field>
                                     </template>
+                                    <render acId="PIH:14819" aLabel="pihcore.opRoom" />
                                     <render acId="PIH:HOSPITAL PEDIATRICS" aLabel="zl.checkin.cange.pedsInpatient"/>
                                     <render acId="PIH:21727" aLabel="zl.checkin.cange.internalMedicine"/>
                                     <render acId="PIH:21728" aLabel="zl.checkin.cange.surgeryInpatient"/>
@@ -243,6 +246,7 @@
                                         <render acId="PIH:21722" aLabel="zl.checkin.cange.gynProcedure"/>
                                         <render acId="CIEL:165013" aLabel="zl.checkin.cange.gynecology"/>
                                         <render acId="PIH:FAMILY PLANNING SERVICES" aLabel="zl.checkin.cange.familyPlanning"/>
+                                        <render acId="PIH:21986" aLabel="pihcore.j9Adult" />
                                     </repeat>
                                 </div>
                             </includeIf>
@@ -264,6 +268,7 @@
                                         </field>
                                     </template>
                                     <render acId="PIH:10346" aLabel="zl.checkin.vaccination"/>
+                                    <render acId="PIH:1845" aLabel="pihcore.nutrition" />
                                 </repeat>
                             </div>
                             <div>
@@ -283,7 +288,30 @@
                                             </div>
                                         </field>
                                     </template>
+                                    <render acId="PIH:21989" aLabel="pihcore.inpatientPharm" />
                                     <render acId="PIH:8882" aLabel="zl.checkin.cange.outpatientPharmacy"/>
+                                    <render acId="PIH:21988" aLabel="pihcore.depot" />
+                                </repeat>
+                            </div>
+                            <div>
+                                <field>
+                                    <b>
+                                        <label for="infectious-visit">
+                                            <uimessage code="pihcore.location.idService"/>
+                                        </label>
+                                    </b>
+                                </field>
+                                <repeat>
+                                    <template>
+                                        <field>
+                                            <div>
+                                                <obs conceptId="PIH:Type of HUM visit" style="checkbox"
+                                                     answerConceptId="{acId}" answerCode="{aLabel}"/>
+                                            </div>
+                                        </field>
+                                    </template>
+                                    <render acId="PIH:6707" aLabel="pihcore.outpatientTbHIV" />
+                                    <render acId="PIH:21993" aLabel="pihcore.inpatient" />
                                 </repeat>
                             </div>
                             <div>
@@ -304,6 +332,8 @@
                                         </field>
                                     </template>
                                     <render acId="CIEL:165048" aLabel="zl.checkin.cange.consultation"/>
+                                    <render acId="PIH:21987" aLabel="pihcore.j9Peds" />
+                                    <render acId="PIH:21992" aLabel="pihcore.pedsTriage" />
                                 </repeat>
                             </div>
                         </div>
@@ -326,11 +356,14 @@
                                         </field>
                                     </template>
                                     <render acId="PIH:5489" aLabel="zl.checkin.mentalHealth"/>
+                                    <render acId="PIH:21420" aLabel="pihcore.familyMed" />
                                     <render acId="PIH:Oncology" aLabel="zl.checkin.cange.oncology"/>
                                     <render acId="CIEL:168363" aLabel="zl.checkin.cange.ncd"/>
+                                    <render acId="PIH:11376" aLabel="pihcore.vitalSigns" />
                                     <render acId="PIH:8880" aLabel="zl.checkin.cange.procedures"/>
                                     <render acId="CIEL:165019" aLabel="zl.checkin.cange.intMedConsult"/>
                                     <render acId="PIH:General Surgical Consultation" aLabel="zl.checkin.cange.surgeryConsult"/>
+                                    <render acId="PIH:20610" aLabel="pihcore.ophthalmology" />
                                     <render acId="PIH:7706" aLabel="zl.checkin.cange.dental"/>
                                 </repeat>
                             </div>
@@ -352,6 +385,8 @@
                                         </field>
                                     </template>
                                     <render acId="PIH:6190" aLabel="zl.checkin.cange.outpatientLab"/>
+                                    <render acId="PIH:21991" aLabel="pihcore.pavillionLab"/>
+                                    <render acId="PIH:21990" aLabel="pihcore.inpatientLab"/>
                                 </repeat>
                             </div>
                             <div>
