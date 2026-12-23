@@ -4,7 +4,7 @@ import { CHECKIN_ENCOUNTER_TYPE_UUID } from '../../core/constants';
 import { cleanupPatient, createPatient, createVisit, getEncounterObs, getPatientEncounters } from '../../commands';
 import { EntryFormPage, VisitPage, VISIT_PAGE_URL, visitPagePath } from '../../pages';
 
-// checkin.xml v4.0: "Checkin" (Check-In encounter: type(s) of visit, payment amount, receipt number). Opened in the
+// checkin.xml v4.2: "Checkin" (Check-In encounter: type(s) of visit, payment amount, receipt number). Opened in the
 // Simple UI (one question per screen, as production does) with a synthetic patient who has an active visit, through
 // the direct URL (local helper openSimple). Who offers it: HSN and CEN (enableCheckIn, visit action + registration
 // action; the other Haiti sites get checkin_v3.5.xml, see _availability.e2e.md). Availability is not exercised.
@@ -14,12 +14,12 @@ import { EntryFormPage, VisitPage, VISIT_PAGE_URL, visitPagePath } from '../../p
 //     visit, when the session location is (Location.isInHierarchy: any ancestor) (HAI-1323)
 //   includeIf currentAppId == 'mirebalais.liveCheckin'  :33   redirectOnSave back to the check-in app (archives :35 / :39 pick the target)
 //   ifMode VIEW include=false :46  the whole entry form (details, visit types, payment, receipt, script, <submit/>)
-//   includeIf $checkinSiteSspe :105  SSPE's type-of-visit list (13 checkboxes, 2 of them only for a female over 10, :122)
-//   includeIf $checkinSiteCange :184  Cange's grouped list (24 checkboxes, the 5 of "Clinique Ambulatoire Sante Fanm" only for a female over 10, :220)
-//   includeIf neither site :387  every other site's list (unchanged by HAI-1323)
-//   includeIf age at encounter > 10 and female :436  "Women's health" block of that list (7 type-of-visit checkboxes)
-//   ifMode ENTER :604 + includeIf wristband printer configured :607  "print wristband" question
-//   ifMode VIEW :635  read-only display (12 repeated typeOfVisit obs, payment, receipt): NOT tested, nobody sees it (see Visit-page display)
+//   includeIf $checkinSiteSspe :105  SSPE's type-of-visit list (17 checkboxes, 2 of them only for a female over 10, :124) (HAI-1325)
+//   includeIf $checkinSiteCange :188  Cange's grouped list (39 checkboxes, the 6 of "Clinique Ambulatoire Sante Fanm" only for a female over 10, :225) (HAI-1325)
+//   includeIf neither site :425  every other site's list (unchanged by HAI-1323 and HAI-1325)
+//   includeIf age at encounter > 10 and female :474  "Women's health" block of that list (7 type-of-visit checkboxes)
+//   ifMode ENTER :641 + includeIf wristband printer configured :644  "print wristband" question
+//   ifMode VIEW :672  read-only display (12 repeated typeOfVisit obs, payment, receipt): NOT tested, nobody sees it (see Visit-page display)
 // Scripts (:53-65, page load): getField('encounterDate.value').datepicker('show') pops the date picker open when the
 //   form opens; restrictInputOnlyNumber("receiptNumber") (zl.js, see _shared) makes the receipt input type=number.
 // Required: fieldset#payment-amount-question has class="required" (Simple UI navigator: Required), the rest is optional.
@@ -29,10 +29,10 @@ import { EntryFormPage, VisitPage, VISIT_PAGE_URL, visitPagePath } from '../../p
 //   no templateModelUrl naming the form: it is `templateModelUrl: /module/htmlformentry/encounter.json?...` (HFE's field list, not
 //   getAsHtml.action) with `shortTemplate: checkInShort.page` (a card with the type(s) of visit) and `longTemplate:
 //   defaultHtmlFormEncounterLong.page` (one label + .obs-value row per saved field: visit types, payment amount, receipt number).
-//   So the VIEW tests below assert that card and its expanded rows (VisitPage), and the form's own VIEW (ifMode VIEW :635) is
+//   So the VIEW tests below assert that card and its expanded rows (VisitPage), and the form's own VIEW (ifMode VIEW :672) is
 //   therefore not tested.
 // Not covered here: the check-in-app redirect (:33-43: needs the session attribute set by the circular app), the
-//   wristband question (:607: needs a configured wristband printer),
+//   wristband question (:644: needs a configured wristband printer),
 //   provider/location/date widgets (_shared.e2e.md).
 
 const FORM = 'checkin.xml';
@@ -84,7 +84,7 @@ const newPatient = (createEntryContext: CustomTestFixtures['createEntryContext']
   createEntryContext({ givenName: 'AutoCheckin', familyName: 'Tester', gender, birthdate: birthdateYearsAgo(age) });
 
 test.describe('checkin', () => {
-  // includeIf :436 (sites other than SSPE and Cange): ($patient.getAge(encounter date) > 10) && gender == 'F' adds 7 checkboxes to the 29 others
+  // includeIf :474 (sites other than SSPE and Cange): ($patient.getAge(encounter date) > 10) && gender == 'F' adds 7 checkboxes to the 29 others
   const profiles = [
     { name: 'adult woman', gender: 'F', age: 30, boxes: 36 },
     { name: '11 year old girl', gender: 'F', age: 11, boxes: 36 },
@@ -199,13 +199,13 @@ test.describe('checkin', () => {
     await expect(long.locator('p:visible', { hasText: 'Receipt number' })).toHaveCount(0);
   });
 
-  // HAI-1323: SSPE and Cange get their own list; the visit's location picks it, whatever the session location
+  // HAI-1323, HAI-1325: SSPE and Cange get their own list; the visit's location picks it, whatever the session location
   const siteProfiles = [
-    { site: 'SSPE', location: SSPE_VISIT_LOCATION_UUID, name: 'adult woman', gender: 'F', age: 30, boxes: 13, headings: 1 },
-    { site: 'SSPE', location: SSPE_VISIT_LOCATION_UUID, name: 'adult man', gender: 'M', age: 30, boxes: 11, headings: 1 },
-    { site: 'Cange', location: CANGE_VISIT_LOCATION_UUID, name: 'adult woman', gender: 'F', age: 30, boxes: 24, headings: 8 },
-    { site: 'Cange', location: CANGE_VISIT_LOCATION_UUID, name: '10 year old girl', gender: 'F', age: 10, boxes: 19, headings: 7 },
-    { site: 'Cange', location: CANGE_VISIT_LOCATION_UUID, name: 'adult man', gender: 'M', age: 30, boxes: 19, headings: 7 },
+    { site: 'SSPE', location: SSPE_VISIT_LOCATION_UUID, name: 'adult woman', gender: 'F', age: 30, boxes: 17, headings: 1 },
+    { site: 'SSPE', location: SSPE_VISIT_LOCATION_UUID, name: 'adult man', gender: 'M', age: 30, boxes: 15, headings: 1 },
+    { site: 'Cange', location: CANGE_VISIT_LOCATION_UUID, name: 'adult woman', gender: 'F', age: 30, boxes: 39, headings: 9 },
+    { site: 'Cange', location: CANGE_VISIT_LOCATION_UUID, name: '10 year old girl', gender: 'F', age: 10, boxes: 33, headings: 8 },
+    { site: 'Cange', location: CANGE_VISIT_LOCATION_UUID, name: 'adult man', gender: 'M', age: 30, boxes: 33, headings: 8 },
   ] as const;
 
   for (const p of siteProfiles) {
@@ -216,6 +216,7 @@ test.describe('checkin', () => {
       // sections with no options for the site have no heading; every label is translated (no raw message code)
       await expect(groupHeadings(page)).toHaveCount(p.headings);
       await expect(page.locator('#type-of-visit-question')).not.toContainText('zl.checkin.');
+      await expect(page.locator('#type-of-visit-question')).not.toContainText('pihcore.');
     });
   }
 
@@ -242,7 +243,7 @@ test.describe('checkin', () => {
     const displays = (await getEncounterObs(api, encounter.uuid)).map((o) => o.display);
     expect(displays.filter((d) => d.startsWith('Type of outpatient visit'))).toEqual(['Type of outpatient visit: Emergency visit']);
 
-    // EDIT from a session at Mirebalais: still the Cange list (19 boxes for a man), with the saved answer checked
+    // EDIT from a session at Mirebalais: still the Cange list (33 boxes for a man), with the saved answer checked
     const params = new URLSearchParams({
       patientId: context.patient.uuid,
       encounterId: encounter.uuid,
@@ -251,7 +252,7 @@ test.describe('checkin', () => {
     });
     await page.goto(`htmlformentryui/htmlform/editHtmlFormWithSimpleUi.page?${params.toString()}`);
     await expect(page.locator('#save-form')).toBeVisible();
-    await expect(typeOfVisit(page)).toHaveCount(19);
+    await expect(typeOfVisit(page)).toHaveCount(33);
     await expect(page.locator('#type-of-visit-question input[type=checkbox]:checked')).toHaveCount(1);
     await expect(typeOfVisit(page).nth(0)).toBeChecked();
   });
@@ -283,7 +284,7 @@ test.describe('checkin', () => {
         const params = new URLSearchParams({ patientId: patient.uuid, definitionUiResource: `file:configuration/pih/htmlforms/${FORM}` });
         await page.goto(`htmlformentryui/htmlform/enterHtmlFormWithSimpleUi.page?${params.toString()}`);
         await expect(page.locator('#save-form')).toBeVisible();
-        await expect(typeOfVisit(page)).toHaveCount(24);
+        await expect(typeOfVisit(page)).toHaveCount(39);
       } finally {
         await context.close();
         await cleanupPatient(api, patient.uuid);
